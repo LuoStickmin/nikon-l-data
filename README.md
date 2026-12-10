@@ -230,10 +230,12 @@ NKLD 写 flash 前是否调用”尚未定位。
 ## 8. 尚未解决的问题
 
 1. **每列符号方向**：4 重歧义未解，需要相机端解混淆代码或一台相机 flash 里的明文 L 区。
-2. **记录字段语义**：`+2/+4` 查找键和 `+7/+8` 字节对应镜头信息的哪些字段；`word A/B`、`half C`
-   的用途；27 个 16 位系数是否就是“9 焦距位置 × (k1,k2,k3)”。
-3. **尾部 52 字节条目**：每版本 3→4 条，内容高熵，作用不明。
+2. **记录字段**：`+2` 低字节 = LensIDNumber ^ 0x4E、`+4` = `0x6A00 | (MCUVersion ^ 0x65)`
+   已解；`+2` 高字节（k1 high）、`+7/+8`（k3/k4）的含义，以及 `word A/B`、`half C`
+   仍待解；27 个系数的“9 焦距位置 × (k1,k2,k3)”布局仍未确证。
+3. **尾部 52 字节条目**：随版本 0→1→3→4 条增长，内容高熵，作用不明。
 4. **flash 布局**：卡上文件是原样写入 flash，还是升级时先解混淆再写；写前 CRC 校验调用点未定位。
+5. **v1 格式**（1.006/1.009，280 字节记录）：记录区和 v2 不同，混淆算法未解。
 
 ## 9. 复现
 
@@ -271,8 +273,15 @@ docs/leads.md                 D90→D780 通用带来的新切口与探测结果
 docs/ghidra-fr60.md           Ghidra 12.2 + FR60 环境与 D90 Firmware A 初读
 docs/nef-d5200-18-55.md       D5200 + 18-55 样片分析
 docs/nef-d750-18-70.md        D750 + 18-70 样片分析
+docs/lens-matching.md         D750 L 数据匹配逻辑逆向（lookup/掩码/记录搬运）
+docs/l-2017-vs-2018.md        2.017 vs 2.018 对比与新增镜头
+docs/l-2013-2017-2018.md      五版 L 数据演化、v1 格式、k1/k2 记录键
+docs/read-lens-ptp.md         PTP 读取相机镜头信息的方法
 tools/nef_info.py             NEF 镜头信息 / LensData 解密
 tools/nef_measure_distortion.py  raw vs 机内 JPEG 的畸变测量
+tools/read_nikon_lens_ptp.sh  PTP 读镜头属性（gphoto2，Linux/WSL）
+tools/read_nikon_lens_ptp.py  PTP 读镜头属性（pyusb，Windows/Linux）
+.local-samples/               本地样本（.gitignore，不进入仓库）
 .local-samples/               本地样本（.gitignore，不进入仓库）
 ```
 
