@@ -29,6 +29,7 @@ anyone build lens data themselves.
 ```
 README.md                     本页 / this page
 lenses.json                   镜头条目表 / lens entries (edit this)
+CONTRIBUTING.md               贡献指南（只收参数，不收成品 BIN）/ contribution policy
 docs/README.md                文档索引 / documentation index
 docs/01-container.md          容器格式 / container format
 docs/02-lens-keys.md          记录键 / record keys

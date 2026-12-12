@@ -75,6 +75,9 @@ SD 卡根目录放 `NKLD0225.BIN` → 相机 设置 → 固件版本 → 更新"
 把你的镜头对象提 PR 到 `lenses.json`，附上：镜头全名、8 字节 LensID（自己拍的 NEF）、
 `LensSort`（PTP 实测，注明机身）、donor 记录号与理由。
 
+**只收参数与条目，不收成品 BIN**：任何 `NKLD*.BIN`、固件或官方数据的派生文件都不要提交，
+仓库只发"配方"，生成留给使用者。细节见 [`../CONTRIBUTING.md`](../CONTRIBUTING.md)。
+
 ### 限制
 
 1. 系数是借的，广角端可能有肉眼可见偏差；
@@ -134,6 +137,10 @@ menu. To revert, build a higher-version file containing only the official record
 
 PR your entry to `lenses.json` with the full lens name, the 8-byte lens ID from your
 own NEF, the measured `LensSort` (state the body), and the donor record + rationale.
+
+**Entries and parameters only — no ready-to-flash BINs.** Any `NKLD*.BIN`, firmware or
+file derived from official data will be rejected; the repository ships the recipe and
+leaves generation to the user. See [`../CONTRIBUTING.md`](../CONTRIBUTING.md).
 
 ### Limits
 
