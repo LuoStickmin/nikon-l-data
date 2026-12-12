@@ -140,3 +140,29 @@ outright.
 对比 2.009 与 2.018 中同一镜头的记录体：索引相位相同的记录逐字节一致，相位不同的只在
 每个字节的第 6/7 位上不同（XOR 只有 `0x40`/`0xC0`），说明**系数区也按 `idx % 4` 做了
 相位掩码**——追加记录时必须让新记录的相位与模板记录一致。
+
+### k3/k4 are focal-length slots (measured 2026-12-12)
+
+Adding one record with the template's first slot (k3=0xF8, k4=0x90) made the
+correction appear at 35 mm and 50 mm (grid lines move outward: -19.0/-0.5/+6.5/
++11.5 px at 35 mm, -6.5/-1.0/+5.5 px at 50 mm) but not at 17 mm (+2/+3/+2/0/-3 px,
+i.e. nothing).  The corpus only ever uses `k3` in {F8, F4, F0, EA, E0}; the first
+test had no F0 and only two `k4=0x91` slots.
+
+With all ten combinations (`F8/F4/F0/EA/E0` x `same` `k4 in {0x90,0x91}`) the wide
+end corrects too: at 17 mm the three vertical grid lines move -5 / -1 / +9 px
+(ON-OFF), centre unchanged, i.e. the barrel correction finally reaches the corners.
+
+So a lens entry is not "one record": the body queries a different `k3` per focal
+position, and the full set of five `k3` values (times the two `k4` flags) is what
+covers the whole zoom range.  Note the coefficient body is identical in all of our
+records (cloned from the 17-55), so the *amount* of correction still comes from the
+donor, not from B005.
+
+### Capacity note
+
+Each appended record must sit at a phase matching its donor body (see below), so
+in practice a lens currently costs 10 real records + 28 filler records = 38 x 128 B
+= 4.9 KB.  With the 128 KB container limit that allows roughly 17 more lenses from
+the current 44 KB file.  Recovering all four phase masks would remove the fillers
+(6 records per lens, ~110 lenses).
