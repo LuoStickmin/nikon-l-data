@@ -36,10 +36,11 @@ not affiliated with, sponsored or endorsed by Nikon.
 ## Using the tooling / 使用工具
 
 Building modified lens data is at your own risk: it writes the lens-data partition
-of a camera. Keep an official file at hand to restore, and note that the camera only
-accepts increasing version numbers.
+of a camera. Keep an official file at hand to restore. Version numbers may go up or
+down — Nikon imposes no rollback restriction on L-data updates — but bumping them
+keeps your builds distinguishable.
 修改版镜头数据由使用者自行承担风险：它会写入相机的镜头数据分区。请保留官方文件用于
-恢复，并注意相机只接受更高版本号。
+恢复。版本号可升可降（尼康对 L 数据升级没有回退限制），递增只是为了区分不同构建。
 
 ## Third-party attribution / 第三方署名
 

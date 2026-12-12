@@ -3,7 +3,9 @@
 ## 中文
 
 所有实验都在一台 D750 上通过 SD 卡官方升级流程完成（写的是镜头数据分区，不是主固件）。
-每轮把容器版本号 +1，相机才肯安装（2.019 → 2.020 → … → 2.024）。
+实验期间每轮把容器版本号 +1（2.019 → 2.020 → … → 2.024）以便区分构建；后来确认
+**尼康对版本回退没有限制**，低版本同样可以安装。另外相机连着 USB（MTP）时更新菜单
+可能不提示，需要先拔线或断电重开。
 
 ### 实验一：键是否被采用（2.019）
 
@@ -51,8 +53,11 @@ python tools/nkld_lens_db.py build --base NKLD0218.BIN --lenses lenses.json --ou
 ## English
 
 All experiments ran on a D750 through the official SD-card update flow (lens-data
-partition, not main firmware). Each round bumps the container version, because the
-camera only installs a higher one (2.019 → … → 2.024).
+partition, not main firmware). Each round bumped the container version (2.019 → …
+→ 2.024) simply to keep the builds distinguishable; it later turned out that **Nikon
+imposes no rollback restriction** — a lower version installs fine. Note that the
+camera may hide the update entry while connected over USB (MTP); unplug or power-cycle
+first.
 
 ### Test 1 — is the key used at all (2.019)
 

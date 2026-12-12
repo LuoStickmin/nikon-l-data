@@ -59,7 +59,8 @@ python tools/nkld_lens_db.py build --base NKLD0218.BIN --lenses lenses.json --ou
 ### 第 5 步：刷入
 
 SD 卡根目录放 `NKLD0225.BIN` → 相机 设置 → 固件版本 → 更新"失真控制数据"。
-恢复官方：生成一个版本号更高、内容为官方原样的文件刷回。
+恢复官方：生成一个内容为官方原样的文件刷回即可（版本号无需更高）。
+注意：相机连着 USB（MTP）时更新菜单可能不提示，先拔线或断电重开。
 
 ### 容量
 
@@ -82,7 +83,7 @@ SD 卡根目录放 `NKLD0225.BIN` → 相机 设置 → 固件版本 → 更新"
 
 1. 系数是借的，广角端可能有肉眼可见偏差；
 2. 相位掩码未完全破解，因此有填充开销；
-3. 相机版本号只升不降；
+3. 版本号可升可降（尼康对 L 数据没有回退限制），工具默认 +1 只是为了区分构建；
 4. 只影响机内 JPEG 的畸变校正，不动 RAW。
 
 ## English
@@ -126,7 +127,9 @@ both CRCs and reads every new record back.
 ### Step 5 — install
 
 Copy to the SD-card root and update the "distortion control data" from the camera
-menu. To revert, build a higher-version file containing only the official records.
+menu. To revert, flash a file containing only the official records — no version bump
+is required. Note that the camera may hide the update entry while connected over USB
+(MTP); unplug the cable or power-cycle first.
 
 ### Capacity
 
@@ -145,4 +148,5 @@ leaves generation to the user. See [`../CONTRIBUTING.md`](../CONTRIBUTING.md).
 ### Limits
 
 Borrowed coefficients may deviate visibly at the wide end; phase masks are not fully
-cracked; the camera only accepts increasing versions; only in-camera JPEG is affected.
+cracked; version numbers may go up or down (Nikon imposes no rollback restriction —
+the +1 default only keeps builds distinguishable); only in-camera JPEG is affected.
