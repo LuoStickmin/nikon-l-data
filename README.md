@@ -156,6 +156,7 @@ tools/nef_measure_distortion.py  raw vs 机内 JPEG 的畸变测量
 tools/read_nikon_lens_ptp.sh  PTP 读镜头属性（gphoto2，Linux/WSL）
 tools/read_nikon_lens_ptp.py  PTP 读镜头属性（pyusb，需 WinUSB）
 tools/wpd/nikon_lens_wpd.cs   PTP 读镜头属性（Windows WPD/MTP，免驱，csc 编译）
+tools/lens_key.py             由 LensID/MCU/LensSort 算 k1/k2 并查记录
 out/records-2.018.csv         2.018 原始记录字段（307×37）
 out/key-2.018-keys.json       恢复出的密钥（108×u16，含 4 重歧义说明）
 out/key-2.018-decoded.csv     解码后的 307×27 系数
