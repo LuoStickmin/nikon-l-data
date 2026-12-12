@@ -39,6 +39,7 @@ docs/06-firmware-d750.md      D750 固件侧 / firmware side
 docs/07-version-history.md    九个版本 / nine releases
 docs/08-tooling.md            工具说明 / tool reference
 docs/09-annexes.md            附录（中文原始笔记）/ annexes
+docs/10-legal.md              许可与法律声明 / license & legal notice
 docs/evidence/                原始抓包与样例 / raw captures
 tools/                        脚本 / scripts
 out/                          数据表 / generated tables
@@ -69,7 +70,11 @@ python tools/nkld_lens_db.py build \
 
 ## 许可与声明 · License & notice
 
-见 [`LICENSE`](LICENSE)、[`NOTICE.md`](NOTICE.md)。所有尼康固件/数据文件均不入库，
-仓库只包含分析结论、脚本与自测数据。
-See [`LICENSE`](LICENSE) and [`NOTICE.md`](NOTICE.md). No Nikon firmware or data files
-are redistributed; only analysis, tooling and self-measured data are included.
+- 代码与文档 **MIT**；`out/lens-index-2.018.csv` 的镜头名列派生自 ExifTool（Artistic 2.0）。
+  Code and docs are **MIT**; the lens-name column of `out/lens-index-2.018.csv` is
+  derived from ExifTool (Artistic 2.0).
+- 不包含任何尼康固件/升级包/数据文件。 / No Nikon firmware, update package or data file is included.
+- 刷写镜头数据风险自负；与尼康无隶属关系。
+  Writing lens data is at your own risk; no affiliation with Nikon.
+
+详见 / See [`docs/10-legal.md`](docs/10-legal.md)、[`LICENSE`](LICENSE)、[`NOTICE.md`](NOTICE.md)。

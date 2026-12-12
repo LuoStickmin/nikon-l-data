@@ -40,3 +40,17 @@ of a camera. Keep an official file at hand to restore, and note that the camera 
 accepts increasing version numbers.
 修改版镜头数据由使用者自行承担风险：它会写入相机的镜头数据分区。请保留官方文件用于
 恢复，并注意相机只接受更高版本号。
+
+## Third-party attribution / 第三方署名
+
+- **ExifTool** (https://exiftool.org), Perl Artistic License 2.0 — the `lens` column
+  of `out/lens-index-2.018.csv` is derived from its Nikon lens-ID table. Redistributing
+  that file means keeping this attribution and its license.
+  `out/lens-index-2.018.csv` 的 `lens` 列派生自 ExifTool 的 Nikon 镜头 ID 表，
+  再分发该文件时请保留署名与许可。
+- **lensfun** (https://lensfun.github.io), database CC BY-SA 3.0 — used only for
+  reference comparisons; no lensfun data is redistributed here.
+  仅用于参考曲线比较，未复制或再分发其数据。
+
+Full statement / 完整声明： [`docs/10-legal.md`](docs/10-legal.md)。
+

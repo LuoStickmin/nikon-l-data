@@ -16,6 +16,7 @@ folder keeps the original Chinese research notes as an evidence trail; it is fro
 | [07-version-history.md](07-version-history.md) | 1.006 → 2.018 九个版本 | nine releases from 1.006 to 2.018 |
 | [08-tooling.md](08-tooling.md) | 每个脚本的作用与用法 | what every script does |
 | [09-annexes.md](09-annexes.md) | 附录清单（中文原始笔记） | annex list (original Chinese notes) |
+| [10-legal.md](10-legal.md) | 开源许可、第三方署名、法律声明 | license, attribution, legal notice |
 
 ## 证据目录 · Evidence folder
 
