@@ -124,15 +124,32 @@ python tools\nkld_repack.py selftest NKLD0218.BIN
 改记录只需修数据 CRC；改尾部条目要修最终 CRC。注意 `patch` 改的是密文，
 要让系数变成想要的值，得先确定 XOR 密钥的符号方向。
 
+### 9.1 给第三方镜头插入记录（原型）
+
+记录区没有空位，但尾部是按偏移定位的，所以可以在记录区末尾**追加**记录、把记录数
+`+6` 与三个长度字段一起改掉，再重算两个 CRC：
+
+```powershell
+python tools\nkld_add_lens.py NKLD0218.BIN out\NKLD0218-b005.bin --lensid 0xF3 --mcu 0x84 --sort 1 --donor 129
+```
+
+`--donor` 选一条同族镜头记录作为模板，工具只重写 tag/k1/k2/b6/k3/k4（按相位掩码），
+wordA/wordB/halfC 和 27 个系数词仍沿用 donor —— 这样得到的是**结构合法**的容器
+（记录数 307→313、两个 CRC 全部通过、六条记录的键回读一致），用来验证键算术与
+CRC/重定位路径；**光学系数仍需要 B005 的实测标定**，不能拿 donor 的系数当真。
+B005 的键是 `k1=0x11BD / k2=0x6AE1`（`LensID 0xF3`、`MCU 0x84`、`Sort 1`）。
+
 ## 10. 尚未解决
 
-1. **k1 高字节的反向锚点**：三支实测镜头（18-70 / 50-1.8D / B005）`LensSort` 均为 1、
+1. **B005 的光学系数**：键已解（`0x11BD/0x6AE1`），但 27 个系数词需要 B005 在
+   17/24/35/50mm 各光圈的实测标定，才能填进 `nkld_add_lens.py` 生成的记录；
+2. **k1 高字节的反向锚点**：三支实测镜头（18-70 / 50-1.8D / B005）`LensSort` 均为 1、
    `k1_hi` 均为 0x11，需一支 `LensSort != 1` 的镜头（AF-P / E 型）确认 `0x10 | LensSort`；
-2. **k3/k4 语义**（F8/F4/EA/E0、90/91）；
-3. **系数符号方向**（4 重歧义）；
-4. **v1 格式**（1.006/1.009，280 B 记录）的混淆算法；
-5. **尾部 52 B 条目**的作用；
-6. **flash 布局**：卡上文件是否原样写入、写前 CRC 校验调用点。
+3. **k3/k4 语义**（F8/F4/EA/E0、90/91）；
+4. **系数符号方向**（4 重歧义）；
+5. **v1 格式**（1.006/1.009，280 B 记录）的混淆算法；
+6. **尾部 52 B 条目**的作用；
+7. **flash 布局**：卡上文件是否原样写入、写前 CRC 校验调用点。
 
 ## 11. 复现
 
@@ -159,6 +176,7 @@ tools/read_nikon_lens_ptp.sh  PTP 读镜头属性（gphoto2，Linux/WSL）
 tools/read_nikon_lens_ptp.py  PTP 读镜头属性（pyusb，需 WinUSB）
 tools/wpd/nikon_lens_wpd.cs   PTP 读镜头属性（Windows WPD/MTP，免驱，csc 编译）
 tools/lens_key.py             由 LensID/MCU/LensSort 算 k1/k2 并查记录
+tools/nkld_add_lens.py        给任意镜头追加 4/6 条记录并重算 CRC（原型）
 out/records-2.018.csv         2.018 原始记录字段（307×37）
 out/key-2.018-keys.json       恢复出的密钥（108×u16，含 4 重歧义说明）
 out/key-2.018-decoded.csv     解码后的 307×27 系数
