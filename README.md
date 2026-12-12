@@ -15,7 +15,8 @@
 - 记录键：
   - `+2` 低字节 = **LensIDNumber ^ 0x4E**（五版覆盖率 99%+）；
   - `+4` = **0x6A00 | (MCUVersion ^ 0x65)**（294/306，MCU 可唯一确定 227 条记录对应的镜头）；
-  - `+2` 高字节、`+7/+8`（k3/k4）仍未解。
+  - `+2` 高字节 = **0x10 | LensSort**（相机 PTP `0xD0E1` 实测锚点：18-70 报 LensSort=1 → k1=0x1131；
+    全文件取值恰为 0x10..0x15）；`+7/+8`（k3/k4）仍未解。
 - 一个完整镜头条目 = **6 条记录**（k3 = F8, F4, F4@91, EA, E0, E0@91）。
 - 版本增量已拆清：2.015 = 105/1.4E + AF-P 70-300；2.016 = 10-20 + 28/1.4E；
   2.017 = 180-400 及 TC；2.018 = 120-300/2.8E。
@@ -66,8 +67,12 @@
 - **k1 低字节** = Nikon LensIDNumber ^ 0x4E（ExifTool 8 字节 ID 的第 1 字节）；
 - **k2** = 0x6A00 | (MCUVersion ^ 0x65)（8 字节 ID 的第 7 字节）；
 - 用 MCU 反查 + ID 低字节，可唯一确定 227/306 条记录对应的具体镜头；
-- **k1 高字节**：不是 8 字节 ID 各字段的简单函数（单字段/字段对/CRC 都试过，
-  最高 ~64%），更像相机侧的“镜头数据版本/类别”字节；
+- **k1 高字节 = 0x10 | LensSort**（相机侧 PTP `0xD0E1`）：
+  D750 + AF-S DX 18-70 实测 `Lens ID=0x7F, Lens Sort=1, Lens Type=0x2B`，
+  解出唯一命中记录 `idx=129 k1=0x1131 k2=0x6AE1`（MCU 0x84，与 NEF 8 字节 ID 一致）；
+  全文件 k1 高字节只取 `0x10..0x15`，即 `0x10 | n`（n=0..5），与 L 数据分块/年代吻合
+  （0x11 为 2013 前、0x10 为 2013–14、0x13 为 2014–15、0x12 为 2016–17、0x14/0x15 为 2018）；
+  仍需一支 `LensSort != 1` 的镜头做第二锚点确认；
 - `k3/k4` 的语义（F8/F4/EA/E0、90/91）仍待解。
 
 ## 5. 系数区的 4 重符号歧义
@@ -100,7 +105,11 @@
   已用于确认 18-55 VR、18-70、B005、18-200 等镜头身份；
 - `tools/nef_measure_distortion.py` 做 raw vs 机内 JPEG 的畸变测量（55mm 信号弱、18mm 可用）；
 - `tools/read_nikon_lens_ptp.sh` / `.py` 从相机实时读 `0xD0E0 Lens ID`、`0xD0E1 Lens Sort`、
-  `0xD0E2 Lens Type`、焦距/光圈，用于解 k1 高字节。
+  `0xD0E2 Lens Type`、焦距/光圈，用于解 k1 高字节；
+- **Windows 免驱方案（实测可用）**：相机被 Windows WPD/MTP 驱动占用时，pyusb 无法 claim，
+  但可以用 WPD 的 MTP 扩展命令直接发 PTP `0x1015`。见 `tools/wpd/nikon_lens_wpd.cs`、
+  `docs/read-lens-ptp.md` 的 Option C；D750 + 18-70 的实测输出在
+  `out/lens-ptp-d750-18-70.txt`（Lens ID 0x7F / Sort 1 / Type 0x2B / 18-70mm f/3.5-4.5）。
 
 ## 9. 重打包
 
@@ -115,7 +124,8 @@ python tools\nkld_repack.py selftest NKLD0218.BIN
 
 ## 10. 尚未解决
 
-1. **k1 高字节**（相机侧字节）：需 PTP 读 lens sort/type 或固件里的 lens data 填充代码；
+1. **k1 高字节的第二锚点**：已用 D750 + 18-70 实测得到 `0x10 | LensSort = 0x11`，
+   需再换一支 `LensSort != 1` 的镜头（AF-P / E 型更好）验证映射；
 2. **k3/k4 语义**（F8/F4/EA/E0、90/91）；
 3. **系数符号方向**（4 重歧义）；
 4. **v1 格式**（1.006/1.009，280 B 记录）的混淆算法；
@@ -144,11 +154,13 @@ tools/recover_key.py          密钥低半恢复 + 解码
 tools/nef_info.py             NEF 镜头信息 / LensData 解密
 tools/nef_measure_distortion.py  raw vs 机内 JPEG 的畸变测量
 tools/read_nikon_lens_ptp.sh  PTP 读镜头属性（gphoto2，Linux/WSL）
-tools/read_nikon_lens_ptp.py  PTP 读镜头属性（pyusb，Windows/Linux）
+tools/read_nikon_lens_ptp.py  PTP 读镜头属性（pyusb，需 WinUSB）
+tools/wpd/nikon_lens_wpd.cs   PTP 读镜头属性（Windows WPD/MTP，免驱，csc 编译）
 out/records-2.018.csv         2.018 原始记录字段（307×37）
 out/key-2.018-keys.json       恢复出的密钥（108×u16，含 4 重歧义说明）
 out/key-2.018-decoded.csv     解码后的 307×27 系数
 out/NKLD0218.info.txt         容器摘要 + CRC 校验输出
+out/lens-ptp-d750-18-70.txt   D750 + 18-70 实测 PTP 输出（0xD0E0..0xD0E6/0x5007/0x5008）
 docs/leads.md                 D90→D780 通用带来的新切口与探测结果
 docs/ghidra-fr60.md           Ghidra 12.2 + FR60 环境与 D90 Firmware A 初读
 docs/lens-matching.md         D750 L 数据匹配逻辑逆向（lookup/掩码/记录搬运）

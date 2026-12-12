@@ -5,7 +5,7 @@ Goal: read what the camera reports for the mounted lens — `Lens ID`, `Lens Sor
 of the L-data records. In particular this should help decode the `k1` high byte
 and the `k2` low byte.
 
-## Option A: Linux / WSL + gphoto2 (recommended)
+## Option A: Linux / WSL + gphoto2
 
 ```bash
 sudo apt install gphoto2
@@ -23,39 +23,95 @@ The script prints the camera summary, every lens/focal related config entry, and
 if `ptpcam` is installed — reads `0xD0E0` (Lens ID), `0xD0E1` (Lens Sort) and
 `0xD0E2` (Lens Type) directly.
 
-## Option B: native Windows + pyusb
+## Option B: native Windows + pyusb (needs a driver swap)
 
-1. `pip install pyusb`
+1. `pip install pyusb libusb-package`
 2. Bind the camera to the **WinUSB** driver with [Zadig](https://zadig.akeo.ie/)
-   (select the "Nikon ..." device -> WinUSB). Nikon's own software may stop
-   recognizing the camera afterwards; the driver change is reversible.
+   (select the "Nikon ..." device -> WinUSB). Nikon's own software / Windows
+   Explorer stop seeing the camera afterwards; the change is reversible.
 3. Run:
 
 ```powershell
 python tools/read_nikon_lens_ptp.py
 ```
 
-The script reads `0xD0E0/0xD0E1/0xD0E2`, `0x5007 FNumber`, `0x5008 FocalLength`,
-and prints the raw values of every readable Nikon private property
-(0xD0C0-0xD0FF).
+## Option C: native Windows, stock driver, **no changes** (recommended on Windows)
+
+Tested on Windows 10 22H2 with a D750 that Windows had bound to its own WPD/MTP
+driver. `libusb` enumerates the device but `claim_interface` fails with
+`Access denied` (the WPD driver owns it), so Option B needs an admin driver swap.
+Instead, talk to the camera through the WPD API and its MTP-extension commands:
+the driver forwards a raw MTP/PTP opcode (`0x1015 GetDevicePropValue`) and we read
+the payload back.
+
+Build (nothing to install — .NET Framework ships `csc.exe`):
+
+```powershell
+C:\Windows\Microsoft.NET\Framework64\v4.0.30319\csc.exe /platform:x64 /out:nikon_lens_wpd.exe tools\wpd\nikon_lens_wpd.cs
+.\nikon_lens_wpd.exe D750 D0E0,D0E1,D0E2,D0E3,D0E4,D0E5,D0E6,5007,5008
+```
+
+Output (D750 + AF-S DX 18-70, `out/lens-ptp-d750-18-70.txt`):
+
+```
+0xD0E0: len=2  hex=7F 00            Lens ID            = 0x7F
+0xD0E1: len=1  hex=01               Lens Sort          = 1
+0xD0E2: len=1  hex=2B               Lens Type          = 0x2B
+0xD0E3: len=4  hex=08 07 00 00      Min focal length   = 1800 -> 18 mm
+0xD0E4: len=4  hex=58 1B 00 00      Max focal length   = 7000 -> 70 mm
+0xD0E5: len=2  hex=5E 01            f/ at min focal    = 350  -> f/3.5
+0xD0E6: len=2  hex=C2 01            f/ at max focal    = 450  -> f/4.5
+0x5007: len=2  hex=5E 01            current f-number   = f/3.5
+0x5008: len=4  hex=08 07 00 00      current focal      = 18 mm
+```
+
+Property names follow libgphoto2 (`camlibs/ptp2/ptp.c`, `PTP_DPC_NIKON_*`).
+
+### Implementation notes (things that silently fail)
+
+* `PROPVARIANT` must be declared 24 bytes on x64 (`[StructLayout(LayoutKind.Explicit, Size = 24)]`),
+  otherwise the native 24-byte write overflows the marshalled struct and every
+  `IPortableDeviceValues::GetAt/GetValue` starts returning `0x80070490`.
+* `WPD_COMMAND_MTP_EXT_READ_DATA` needs `WPD_PROPERTY_MTP_EXT_TRANSFER_DATA` as an
+  **input** buffer (`VT_VECTOR|VT_UI1`, via `SetBufferValue`). Omitting it gives
+  `0x80070490` from the driver.
+* `WPD_PROPERTY_COMMON_HRESULT` is `VT_ERROR`: use `GetErrorValue`, not
+  `GetUnsignedIntegerValue`.
+* If the tool dies between `EXECUTE_COMMAND_WITH_DATA_TO_READ` and `END_DATA_TRANSFER`,
+  the camera stays stuck in the data phase and answers `0x8007001F` for ~1 minute.
+  Just retry after a short wait (the tool retries once per property).
+* `0xD0E7+` and the `0xD0F0` block are `0x200A` (PTP *DevicePropNotSupported*) on the
+  D750; lens properties really end at `0xD0E6`.
+* The camera needs to be in its normal shooting mode, not "mass storage"; the USB
+  menu item on the D750 is "MTP/PTP", which is what this path uses.
 
 ## What these properties mean
 
 - `0xD0E0` **Lens ID**: the lens ID byte (our record `k1` low byte = it ^ 0x4E);
-- `0xD0E1` **Lens Sort**, `0xD0E2` **Lens Type**: likely the source of the
-  `k1` high byte / `k2`;
-- `0x5008` focal length, `0x5007` f-number: confirm the current focal position;
-- Nikon also has Min/Max Focal Length and Max Aperture at Min/Max Focal
-  properties (named in libgphoto2); the script prints whatever 0xD0xx values
-  it can read.
+- `0xD0E1` **Lens Sort**, `0xD0E2` **Lens Type**: the source of the `k1` high byte
+  (see below);
+- `0xD0E3`/`0xD0E4` min/max focal, `0xD0E5`/`0xD0E6` max aperture at min/max focal:
+  a cheap fingerprint of the mounted lens (18–70 mm f/3.5–4.5 = AF-S DX 18-70);
+- `0x5007` f-number, `0x5008` focal length: confirm the current focal position.
 
-## What to do
+## Result: the k1/k2 record key
 
-Connect the camera with any lens (B005, or a known Nikon lens such as 18-70),
-run either option, and send back the full output. We will then compare:
+With the 18-70 mounted, the camera reports `Lens ID 0x7F`, `Lens Sort 1`,
+`Lens Type 0x2B`, 18–70 mm f/3.5–4.5. That lens's 8-byte MakerNote LensID is
+`7F 40 2D 5C 2C 34 84 xx`, so `LensIDNumber = 0x7F`, `MCUVersion = 0x84`.
 
-- whether `Lens ID` equals `k1` low byte ^ 0x4E;
-- whether `Lens Sort/Type` equals the `k1` high byte / `k2` under some mask.
+Decoding the 2.018 records (phase masks restored) gives exactly one matching record:
 
-If they match, the record key for any lens (including B005) can be computed
-directly, which completes the third-party lens adaptation.
+```
+idx=129  k1=0x1131  k2=0x6AE1
+k1 low  = 0x31 = 0x7F ^ 0x4E        (LensIDNumber, as documented)
+k2      = 0x6A00 | (0x84 ^ 0x65)    (MCUVersion, as documented)
+k1 high = 0x11 = 0x10 | LensSort    (LensSort = 1)
+```
+
+So both key halves are now anchored on live camera data. The `k1` high byte is the
+only unknown left; every record in 2.018 has `k1_hi` in `0x10..0x15`, i.e.
+`0x10 | n` for `n = 0..5`, and `n` tracks the L-data block/generation the lens
+belongs to (0x11 pre-2013, 0x10 2013–14, 0x13 2014–15, 0x12 2016–17, 0x14/0x15 2018).
+One live anchor (LensSort 1 -> 0x11) supports the mapping; a second lens whose
+`LensSort != 1` would confirm it outright.
