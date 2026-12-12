@@ -179,6 +179,8 @@ tools/read_nikon_lens_ptp.py  PTP 读镜头属性（pyusb，需 WinUSB）
 tools/wpd/nikon_lens_wpd.cs   PTP 读镜头属性（Windows WPD/MTP，免驱，csc 编译）
 tools/lens_key.py             由 LensID/MCU/LensSort 算 k1/k2 并查记录
 tools/nkld_add_lens.py        给任意镜头追加 4/6 条记录并重算 CRC（原型）
+tools/nkld_lens_db.py         由 lenses.json 批量生成镜头数据（通用、可自行编译）
+lenses.json                   镜头条目表：LensID / MCU / LensSort / donor / slots
 out/records-2.018.csv         2.018 原始记录字段（307×37）
 out/key-2.018-keys.json       恢复出的密钥（108×u16，含 4 重歧义说明）
 out/key-2.018-decoded.csv     解码后的 307×27 系数
@@ -186,6 +188,7 @@ out/NKLD0218.info.txt         容器摘要 + CRC 校验输出
 out/lens-ptp-d750-18-70.txt   D750 + 18-70 实测 PTP 输出（0xD0E0..0xD0E6/0x5007/0x5008）
 out/lens-ptp-d750-50mm-f18.txt  D750 + AF 50mm f/1.8D 实测输出
 out/lens-ptp-d750-b005.txt    D750 + Tamron B005（17-50/2.8）实测输出
+out/lens-index-2.018.csv      307 条记录 → 镜头名/键值/相位的索引表（挑 donor 用）
 docs/leads.md                 D90→D780 通用带来的新切口与探测结果
 docs/ghidra-fr60.md           Ghidra 12.2 + FR60 环境与 D90 Firmware A 初读
 docs/lens-matching.md         D750 L 数据匹配逻辑逆向（lookup/掩码/记录搬运）
@@ -195,6 +198,7 @@ docs/nef-d5200-18-55.md       D5200 + 18-55 样片分析
 docs/nef-d750-18-70.md        D750 + 18-70 样片分析
 docs/read-lens-ptp.md         PTP 读取相机镜头信息的方法
 docs/d750-lens-runtime.md     D750 记录 → 运行时结构映射与插值函数语义
+docs/make-your-own-lens-data.md  自己给一支副厂镜头做 L 数据的完整流程
 .local-samples/               本地样本（.gitignore，不进入仓库）
 ```
 

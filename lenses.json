@@ -1,0 +1,14 @@
+{
+  "about": "Lens entries to append to Nikon's L-data container (NKLD*.BIN). One object per lens. lensid/mcu come from the 8-byte MakerNote lens ID (ExifTool's Nikon table: byte 0 and byte 6); sort is PTP property 0xD0E1 read from the camera; donor is a record index from out/lens-index-2.018.csv (the Nikon lens whose distortion curve you borrow); slots is all|six|one.",
+  "lenses": [
+    {
+      "name": "Tamron SP AF 17-50mm f/2.8 XR Di II VC (B005)",
+      "lensid": "0xF3",
+      "mcu": "0x84",
+      "sort": 1,
+      "donor": 128,
+      "slots": "all",
+      "notes": "8-byte lens ID F3 54 2B 50 24 24 84 0E; LensSort 1 measured over PTP on a D750. Donor 128 = AF-S DX 17-55mm f/2.8G, same class of DX fast standard zoom."
+    }
+  ]
+}
