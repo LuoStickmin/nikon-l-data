@@ -126,3 +126,17 @@ lens belongs to (0x11 pre-2013, 0x10 2013–14, 0x13 2014–15, 0x12 2016–17,
 0x14/0x15 2018). All three live lenses report `LensSort = 1` and land on `0x11`;
 a lens reporting a different `LensSort` (AF-P / E-era) would confirm the mapping
 outright.
+
+## Hardware validation (2026-12-12, D750 + B005)
+
+把 18-70 记录（idx 129）的 k1 从 `0x1131` 改成 `0x11BD`（B005 的 LensID），版本号写 2.019，
+用 SD 卡官方升级流程刷入。装 B005、17mm、自动失真控制 开/关 各拍一张：边缘直线的弯曲
+程度明显改变。由此确认：
+
+- 相机确实按 `k1/k2` 选记录，公式在真机上成立；
+- 改过的 L 数据被接受并生效；
+- 该版本里 18-70 记录失效（键被改掉），刷回官方数据即恢复。
+
+对比 2.009 与 2.018 中同一镜头的记录体：索引相位相同的记录逐字节一致，相位不同的只在
+每个字节的第 6/7 位上不同（XOR 只有 `0x40`/`0xC0`），说明**系数区也按 `idx % 4` 做了
+相位掩码**——追加记录时必须让新记录的相位与模板记录一致。
