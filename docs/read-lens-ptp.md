@@ -96,22 +96,33 @@ Property names follow libgphoto2 (`camlibs/ptp2/ptp.c`, `PTP_DPC_NIKON_*`).
 
 ## Result: the k1/k2 record key
 
-With the 18-70 mounted, the camera reports `Lens ID 0x7F`, `Lens Sort 1`,
-`Lens Type 0x2B`, 18–70 mm f/3.5–4.5. That lens's 8-byte MakerNote LensID is
-`7F 40 2D 5C 2C 34 84 xx`, so `LensIDNumber = 0x7F`, `MCUVersion = 0x84`.
+Three lenses captured live; the two Nikon ones each hit a unique record after
+phase-mask decoding, the Tamron one (as expected) hits nothing:
 
-Decoding the 2.018 records (phase masks restored) gives exactly one matching record:
+| lens | PTP values | computed key | record |
+|---|---|---|---|
+| AF-S DX 18-70 f/3.5-4.5G | ID 0x7F, Sort 1, Type 0x2B, 18–70 mm, f/3.5–4.5 | k1=0x1131, k2=0x6AE1 | `idx=129` k3=0xF8 k4=0x90 |
+| AF Nikkor 50mm f/1.8D | ID 0x76, Sort 1, Type 0x21, 50 mm, f/1.8 | k1=0x1138, k2=0x6A1F | `idx=116` k3=0xF8 k4=0x90 |
+| Tamron 17-50 f/2.8 (B005) | ID 0xF3, Sort 1, Type 0x0F, 17–50 mm, f/2.8 | k1=0x11BD, k2=0x6AE1 | **none** |
 
 ```
-idx=129  k1=0x1131  k2=0x6AE1
-k1 low  = 0x31 = 0x7F ^ 0x4E        (LensIDNumber, as documented)
-k2      = 0x6A00 | (0x84 ^ 0x65)    (MCUVersion, as documented)
-k1 high = 0x11 = 0x10 | LensSort    (LensSort = 1)
+k1 = (0x10 | LensSort) << 8 | (LensIDNumber ^ 0x4E)
+k2 = 0x6A00 | (MCUVersion ^ 0x65)
 ```
 
-So both key halves are now anchored on live camera data. The `k1` high byte is the
-only unknown left; every record in 2.018 has `k1_hi` in `0x10..0x15`, i.e.
-`0x10 | n` for `n = 0..5`, and `n` tracks the L-data block/generation the lens
-belongs to (0x11 pre-2013, 0x10 2013–14, 0x13 2014–15, 0x12 2016–17, 0x14/0x15 2018).
-One live anchor (LensSort 1 -> 0x11) supports the mapping; a second lens whose
-`LensSort != 1` would confirm it outright.
+`LensIDNumber` and `MCUVersion` are bytes 0 and 6 of the 8-byte MakerNote LensID
+(`7F 40 2D 5C 2C 34 84 xx` for the 18-70, `76 … 7A` for the 50/1.8D,
+`F3 54 2B 50 24 24 84 0E` for the B005), so they come from a NEF; `LensSort` is PTP
+`0xD0E1`. `tools/lens_key.py` does the arithmetic and the record lookup.
+
+The B005 case is the payoff: live `Lens ID 0xF3` matches ExifTool's B005 entry, and
+its MCU (0x84) is the same as the 18-70's, so it shares `k2 = 0x6AE1` — only `k1`
+differs (`0x11BD` vs `0x1131`). No record in 2.018 has `k1 = 0x11BD`, which is
+exactly why the body has no distortion data for it.
+
+The `k1` high byte is the remaining piece: every record in 2.018 has `k1_hi` in
+`0x10..0x15`, i.e. `0x10 | n` for `n = 0..5`, and `n` tracks the L-data block the
+lens belongs to (0x11 pre-2013, 0x10 2013–14, 0x13 2014–15, 0x12 2016–17,
+0x14/0x15 2018). All three live lenses report `LensSort = 1` and land on `0x11`;
+a lens reporting a different `LensSort` (AF-P / E-era) would confirm the mapping
+outright.

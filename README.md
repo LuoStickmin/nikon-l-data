@@ -67,12 +67,14 @@
 - **k1 低字节** = Nikon LensIDNumber ^ 0x4E（ExifTool 8 字节 ID 的第 1 字节）；
 - **k2** = 0x6A00 | (MCUVersion ^ 0x65)（8 字节 ID 的第 7 字节）；
 - 用 MCU 反查 + ID 低字节，可唯一确定 227/306 条记录对应的具体镜头；
-- **k1 高字节 = 0x10 | LensSort**（相机侧 PTP `0xD0E1`）：
-  D750 + AF-S DX 18-70 实测 `Lens ID=0x7F, Lens Sort=1, Lens Type=0x2B`，
-  解出唯一命中记录 `idx=129 k1=0x1131 k2=0x6AE1`（MCU 0x84，与 NEF 8 字节 ID 一致）；
+- **k1 高字节 = 0x10 | LensSort**（相机侧 PTP `0xD0E1`）：D750 实测三支镜头
+  （18-70：ID 0x7F/Sort 1 → `k1=0x1131` 命中 idx=129；50/1.8D：ID 0x76/Sort 1 →
+  `k1=0x1138` 命中 idx=116；B005：ID 0xF3/Sort 1 → `k1=0x11BD` 无记录）；
   全文件 k1 高字节只取 `0x10..0x15`，即 `0x10 | n`（n=0..5），与 L 数据分块/年代吻合
   （0x11 为 2013 前、0x10 为 2013–14、0x13 为 2014–15、0x12 为 2016–17、0x14/0x15 为 2018）；
-  仍需一支 `LensSort != 1` 的镜头做第二锚点确认；
+  三支实测镜头 Sort 都是 1，仍需一支 `LensSort != 1` 的镜头（AF-P / E 型）做反向确认；
+- **B005（Tamron 17-50/2.8）完整 key** = `k1 0x11BD / k2 0x6AE1`（MCU 0x84 与 18-70 相同，
+  只差 LensID 字节），2.018 里 0 条匹配 —— 第三方镜头适配只剩“系数/标定”这一环；
 - `k3/k4` 的语义（F8/F4/EA/E0、90/91）仍待解。
 
 ## 5. 系数区的 4 重符号歧义
@@ -124,8 +126,8 @@ python tools\nkld_repack.py selftest NKLD0218.BIN
 
 ## 10. 尚未解决
 
-1. **k1 高字节的第二锚点**：已用 D750 + 18-70 实测得到 `0x10 | LensSort = 0x11`，
-   需再换一支 `LensSort != 1` 的镜头（AF-P / E 型更好）验证映射；
+1. **k1 高字节的反向锚点**：三支实测镜头（18-70 / 50-1.8D / B005）`LensSort` 均为 1、
+   `k1_hi` 均为 0x11，需一支 `LensSort != 1` 的镜头（AF-P / E 型）确认 `0x10 | LensSort`；
 2. **k3/k4 语义**（F8/F4/EA/E0、90/91）；
 3. **系数符号方向**（4 重歧义）；
 4. **v1 格式**（1.006/1.009，280 B 记录）的混淆算法；
@@ -162,6 +164,8 @@ out/key-2.018-keys.json       恢复出的密钥（108×u16，含 4 重歧义说
 out/key-2.018-decoded.csv     解码后的 307×27 系数
 out/NKLD0218.info.txt         容器摘要 + CRC 校验输出
 out/lens-ptp-d750-18-70.txt   D750 + 18-70 实测 PTP 输出（0xD0E0..0xD0E6/0x5007/0x5008）
+out/lens-ptp-d750-50mm-f18.txt  D750 + AF 50mm f/1.8D 实测输出
+out/lens-ptp-d750-b005.txt    D750 + Tamron B005（17-50/2.8）实测输出
 docs/leads.md                 D90→D780 通用带来的新切口与探测结果
 docs/ghidra-fr60.md           Ghidra 12.2 + FR60 环境与 D90 Firmware A 初读
 docs/lens-matching.md         D750 L 数据匹配逻辑逆向（lookup/掩码/记录搬运）

@@ -1,0 +1,16 @@
+# Nikon D750 live PTP capture - AF Nikkor 50mm f/1.8D
+# date: 2026-12-12 (Asia/Shanghai)
+# tool: tools/wpd/nikon_lens_wpd.cs (WPD/MTP extension, PTP 0x1015)
+
+# device D750
+# open hr=0x00000000
+0xD0E0: resp=0x2001 len=2 hex=76 00
+0xD0E1: resp=0x2001 len=1 hex=01
+0xD0E2: resp=0x2001 len=1 hex=21
+0xD0E3: resp=0x2001 len=4 hex=88 13 00 00
+0xD0E4: resp=0x2001 len=4 hex=88 13 00 00
+0xD0E5: resp=0x2001 len=2 hex=B4 00
+0xD0E6: resp=0x2001 len=2 hex=B4 00
+0x5007: resp=0x2001 len=2 hex=B4 00
+0x5008: resp=0x2001 len=4 hex=88 13 00 00
+
