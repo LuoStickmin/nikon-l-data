@@ -97,6 +97,8 @@
 - **D750（ARM Thumb-2）**：查找函数 `0x9004D924`，用 `rec+2/+4/+7/+8` 与运行时
   lensinfo 的 `0x11/0x22/0x1b/0x23/0x27` 比较；lensinfo 在 `ctx+0x2C5C`，
   填充函数 `0x900C6C72`；命中后 `0x9004DB40` 按字节倒序搬运记录。
+  记录 → 0x84 字节运行时结构的完整映射、以及 `0x9004DC04` 的二维插值语义，
+  见 `docs/d750-lens-runtime.md`（含 capstone 反汇编口径：偏移 = VA - `0x90020000`）。
 - **D90（FR60）**：Ghidra 12.2 + `desrdev/ghidra-fr60` 已能干净反汇编；`0x1ACF48`
   是 L 数据头校验（魔数/版本/长度）；`D90_0101.bin` 只是 Firmware A。
   详见 `docs/ghidra-fr60.md`、`docs/lens-matching.md`。
@@ -192,6 +194,7 @@ docs/l-2013-2017-2018.md      九版 L 数据演化、v1 格式、k1/k2 记录�
 docs/nef-d5200-18-55.md       D5200 + 18-55 样片分析
 docs/nef-d750-18-70.md        D750 + 18-70 样片分析
 docs/read-lens-ptp.md         PTP 读取相机镜头信息的方法
+docs/d750-lens-runtime.md     D750 记录 → 运行时结构映射与插值函数语义
 .local-samples/               本地样本（.gitignore，不进入仓库）
 ```
 
