@@ -1,16 +1,42 @@
-# Notice
+# Notice / 声明
 
-This repository contains an independent, read-only structural analysis of the
-Nikon "L" / distortion-control data format ("Distortion Control Data", shown as
-`L` / `LD` in the camera firmware menu).
+This repository contains an independent, read-only structural analysis of Nikon's
+"L" / distortion-control data (camera menu: **L** / **LD**), plus tooling that can
+build modified lens-data files from an official one.
 
-- No Nikon firmware, update package, or extracted data file is distributed
-  here. Obtain them from Nikon's public download center and verify the SHA-256
-  hashes listed in README section 1.
-- The firmware images mentioned in the notes (D750 / D780 / D3300 modules) are
-  not distributed either.
-- The numeric tables under `out/` are the author's own analysis output (field
-  dumps, recovered keystream values and decoded coefficients). They are shared
-  for research and reproducibility only.
-- "Nikon", "NIKKOR" and related marks belong to Nikon Corporation. This project
-  is not affiliated with or endorsed by Nikon.
+本仓库是对尼康“失真控制数据”（相机菜单里的 **L**）的独立只读结构分析，以及一个
+可以基于官方文件生成修改版镜头数据的工具集。
+
+## What is not distributed / 不分发的内容
+
+- No Nikon firmware, update package or extracted data file (`NKLD*.BIN`, `*.exe`,
+  `*.bin`) is included. Obtain them from Nikon's public download center and verify
+  the checksums from Nikon's own release notes.
+  不包含任何尼康固件、升级包或解包出的数据文件；请自行从尼康下载中心获取并核对校验和。
+- Firmware images referenced in the notes (D750 / D780 / D3300 / D90) are not
+  included either.
+  笔记里提到的机身固件同样不随仓库分发。
+
+## What is included / 包含的内容
+
+- Analysis output under `out/` (field dumps, recovered keys, decoded coefficients,
+  the record→lens index) — the author's own results, shared for reproducibility.
+  `out/` 下的分析产物（字段表、恢复出的密钥、解码系数、记录索引），供复现。
+- Self-measured PTP captures under `docs/evidence/`.
+  `docs/evidence/` 下的自测 PTP 抓包。
+- Scripts and documentation.
+  脚本与文档。
+
+## Trademarks / 商标
+
+“Nikon”, “NIKKOR” and related marks belong to Nikon Corporation. This project is
+not affiliated with, sponsored or endorsed by Nikon.
+“Nikon”、“NIKKOR” 等商标归尼康公司所有；本项目与尼康无隶属或背书关系。
+
+## Using the tooling / 使用工具
+
+Building modified lens data is at your own risk: it writes the lens-data partition
+of a camera. Keep an official file at hand to restore, and note that the camera only
+accepts increasing version numbers.
+修改版镜头数据由使用者自行承担风险：它会写入相机的镜头数据分区。请保留官方文件用于
+恢复，并注意相机只接受更高版本号。
